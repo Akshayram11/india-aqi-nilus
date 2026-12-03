@@ -1,0 +1,47 @@
+version: v1alpha
+name: india-aqi-nilus
+type: nilus
+tags:
+  - dapp
+  - india-aqi
+description: India real-time AQI (CPCB via data.gov.in), appended hourly at minute 15 UTC
+spec:
+  type: batch
+  compute: ai-compute
+  logLevel: INFO
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  repo:
+    url: https://github.com/Akshayram11/india-aqi-nilus
+    baseDir: india-aqi-nilus/connectors
+    syncFlags:
+      - --ref=main
+  use:
+    projection:
+      secrets:
+        - id: ai:dapp-india-aqi-datagov
+          contextAlias: datagov
+      projections:
+        envVars:
+          - key: DATAGOV_API_KEY
+            template: "{{ secrets['datagov'].DATAGOV_API_KEY | base64_decode }}"
+  schedule:
+    crons:
+      - "15 * * * *"
+    timezone: UTC
+    concurrencyPolicy: Forbid
+  source:
+    address: custom://DataGovInAQI
+    options:
+      source_table: aqi_raw
+  sink:
+    # only the schema: the resource name (aqi_raw) is the table
+    address: dataos://demodb?purpose=rw
+    options:
+      dest_table: india_aqi
+      incremental_strategy: append
