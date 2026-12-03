@@ -34,8 +34,9 @@ class FakeSession:
     def __init__(self, records, script=()):
         self.records, self.script, self.calls = records, list(script), []
 
-    def get(self, url, params=None, timeout=None):
+    def get(self, url, params=None, headers=None, timeout=None):
         self.calls.append(dict(params))
+        self.seen = {"headers": headers, "timeout": timeout}
         if self.script:
             x = self.script.pop(0)
             if isinstance(x, Exception):
@@ -83,9 +84,9 @@ class Tests(unittest.TestCase):
         calls = {"n": 0}
         orig = s.get
 
-        def get(url, params=None, timeout=None):
+        def get(url, params=None, headers=None, timeout=None):
             calls["n"] += 1
-            return orig(url, params, timeout) if params["offset"] == 0 else Resp(400, {"error": "x"})
+            return orig(url, params, headers, timeout) if params["offset"] == 0 else Resp(400, {"error": "x"})
         s.get = get
         got = []
         with self.assertRaises(RuntimeError) as cm:
@@ -113,6 +114,27 @@ class Tests(unittest.TestCase):
         del os.environ["DATAGOV_API_KEY"]
         with self.assertRaises(RuntimeError):
             A.resolve_key("custom://DataGovInAQI")
+
+    def test_browser_user_agent_and_20s_timeout(self):
+        s = FakeSession([rec(1)])
+        run(s)
+        self.assertEqual(s.seen["timeout"], 20)
+        self.assertTrue(s.seen["headers"]["User-Agent"].startswith("Mozilla/5.0"))
+
+    def test_logs_status_and_elapsed_per_try_never_key_or_url(self):
+        import contextlib, io
+        s = FakeSession([rec(1)], script=[Resp(503), requests.RequestException("boom " + SECRET)])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            run(s)
+        out = buf.getvalue()
+        self.assertIn("try=1/3 HTTP 503", out)
+        self.assertIn("try=2/3 RequestException after", out)
+        self.assertIn("try=3/3 HTTP 200", out)
+        self.assertRegex(out, r"in \d+\.\d\ds")
+        self.assertNotIn(SECRET, out)
+        self.assertNotIn("api-key", out)
+        self.assertNotIn("http", out.replace("HTTP", ""))
 
     def test_class_contract(self):
         c = DataGovInAQI()

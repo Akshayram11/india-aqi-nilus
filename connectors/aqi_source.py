@@ -15,17 +15,32 @@ import requests
 API_URL = "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
 PAGE_SIZE = 500
 TRIES = 3
+TIMEOUT = 20  # seconds per request
+# data.gov.in may stall clients that look like scripts: send a browser-like User-Agent.
+HEADERS = {
+    "User-Agent": ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                   "Chrome/124.0.0.0 Safari/537.36"),
+    "Accept": "application/json",
+}
 FIELDS = ["country", "state", "city", "station", "last_update", "latitude", "longitude",
           "pollutant_id", "min_value", "max_value", "avg_value"]
 
 
-def get_page(session, api_key, offset, limit, api_url=API_URL, sleep=time.sleep):
+def log(msg):
+    # stdout is what `dapp pipeline logs` shows. Never log the URL or the key.
+    print(f"[aqi_source] {msg}", flush=True)
+
+
+def get_page(session, api_key, offset, limit, api_url=API_URL, sleep=time.sleep, clock=time.monotonic):
     """One page as a dict; 3 tries with back-off, raises if all fail (never returns half a page)."""
     last = None
     for attempt in range(TRIES):
+        started = clock()
         try:
             r = session.get(api_url, params={"api-key": api_key, "format": "json",
-                                             "offset": offset, "limit": limit}, timeout=60)
+                                             "offset": offset, "limit": limit},
+                            headers=HEADERS, timeout=TIMEOUT)
+            log(f"offset={offset} try={attempt + 1}/{TRIES} HTTP {r.status_code} in {clock() - started:.2f}s")
             if r.status_code == 200:
                 body = r.json()
                 if isinstance(body, dict) and isinstance(body.get("records"), list):
@@ -35,6 +50,7 @@ def get_page(session, api_key, offset, limit, api_url=API_URL, sleep=time.sleep)
                 last = f"HTTP {r.status_code}"  # never include r.url: it holds the key
         except (requests.RequestException, ValueError) as e:
             last = type(e).__name__
+            log(f"offset={offset} try={attempt + 1}/{TRIES} {last} after {clock() - started:.2f}s")
         if attempt < TRIES - 1:
             sleep(2 ** (attempt + 1))
     raise RuntimeError(f"data.gov.in AQI page at offset {offset} failed after {TRIES} tries: {last}")
