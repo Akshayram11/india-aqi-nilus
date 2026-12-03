@@ -1,4 +1,4 @@
-# Source table written by the Nilus pipeline (all text; "NA" = missing). Metadata only.
+# Source table written by the Nilus pipeline (text; "NA" = missing; ingested_at is timestamptz in Postgres). Metadata only.
 - name: '"india_aqi"."aqi_raw"'
   columns:
     country: TEXT
@@ -12,4 +12,4 @@
     min_value: TEXT
     max_value: TEXT
     avg_value: TEXT
-    ingested_at: TEXT
+    ingested_at: TIMESTAMPTZ
