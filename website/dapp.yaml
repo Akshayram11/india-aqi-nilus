@@ -1,0 +1,14 @@
+name: india-aqi
+description: India real-time air quality (AQI) map, ranking and station history, from the india-aqi data product
+runtime: python-3.12
+code: ./app
+run: uvicorn app:app --host 0.0.0.0 --port $PORT --proxy-headers
+compute: ai-compute
+path: /india-aqi
+# `tools:` makes dapp require `llm: true` (the app calls the tool with its gateway key). The app never calls an LLM.
+llm: true
+tools: [dataproduct-mcp]
+metrics: true
+env: {ROOT_PATH: /india-aqi}
+resources: {cpu: 50m, memory: 128Mi, cpuLimit: "500m", memoryLimit: 384Mi}
+# private by default: DataOS sign-in in front of the app, only the owner until people are added

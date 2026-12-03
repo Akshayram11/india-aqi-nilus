@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Station, last 24 hours</h1>
+<form method="get" action="station">
+  <select name="key" onchange="this.form.submit()">
+    <option value="">Choose a station...</option>
+    {% for s in options %}<option value="{{ s.key }}" {{ "selected" if s.key == key }}>{{ s.state }} / {{ s.city }} / {{ s.station }} ({{ s.aqi }})</option>{% endfor %}
+  </select>
+  <noscript><button>Show</button></noscript>
+</form>
+{% if current %}
+<h2>{{ current.station }} <span class="muted" style="font-size:1rem">{{ current.city }}, {{ current.state }}</span></h2>
+<p>Current AQI <b>{{ current.aqi }}</b> <span class="chip" style="background:{{ colours[current.category] }}">{{ current.category }}</span>
+  &middot; main pollutant {{ current.main or "-" }}{% if current.provisional %} &middot; <i>provisional (few hours of history so far)</i>{% endif %}</p>
+{% elif key %}
+<h2>{{ key }}</h2>
+{% endif %}
+{% if key and (aqi_chart or pol_charts) %}
+<h3>AQI per hour</h3>
+{{ aqi_chart | safe }}
+<h3>Pollutants</h3>
+<div class="grid2">
+{% for c in pol_charts %}<div><b>{{ c.name }}</b> <span class="muted">{{ c.unit }}</span>{{ c.svg | safe }}</div>{% endfor %}
+</div>
+<p class="muted">Times are IST. Hourly values; the AQI uses CPCB averaging windows.</p>
+{% endif %}
+{% endblock %}

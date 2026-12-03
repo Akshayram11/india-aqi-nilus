@@ -1,0 +1,15 @@
+# Source table written by the Nilus pipeline (all text; "NA" = missing). Metadata only.
+- name: '"india_aqi"."aqi_raw"'
+  columns:
+    country: TEXT
+    state: TEXT
+    city: TEXT
+    station: TEXT
+    last_update: TEXT
+    latitude: TEXT
+    longitude: TEXT
+    pollutant_id: TEXT
+    min_value: TEXT
+    max_value: TEXT
+    avg_value: TEXT
+    ingested_at: TEXT

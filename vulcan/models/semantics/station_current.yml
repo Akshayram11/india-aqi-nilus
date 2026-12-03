@@ -1,0 +1,120 @@
+kind: semantic
+name: station_current
+depends_on: aqi.station_current
+owner: akshaychametmdcio
+description: >
+  Current air quality of India's CPCB monitoring stations, one row per station (its latest hour with a valid AQI).
+  Use it for "what is the AQI now", maps, rankings by state or city, and counts of stations by category.
+ai_context:
+  instructions:
+    - One row is one station. current_aqi averaged over a state or city is the mean of its stations' latest AQI.
+    - Category order is Good, Satisfactory, Moderate, Poor, Very Poor, Severe.
+  synonyms:
+    - current AQI
+    - air quality now
+    - pollution today
+tags: [aqi, current, air-quality]
+
+dimensions:
+  - name: station_key
+    description: Station identity (state | city | station)
+    behavior:
+      type: identifier
+  - name: station
+    description: Monitoring station name
+    behavior:
+      type: categorical
+    ai_context:
+      synonyms: [monitoring station, location]
+  - name: city
+    description: City of the station
+    behavior:
+      type: categorical
+  - name: state
+    description: State or union territory of the station
+    behavior:
+      type: categorical
+  - name: latitude
+    description: Station latitude (degrees north)
+  - name: longitude
+    description: Station longitude (degrees east)
+  - name: category
+    description: CPCB category of the current AQI (Good, Satisfactory, Moderate, Poor, Very Poor, Severe)
+    behavior:
+      type: categorical
+    ai_context:
+      synonyms: [AQI category, air quality category, band]
+  - name: main_pollutant
+    description: Pollutant that sets the AQI
+    behavior:
+      type: categorical
+    ai_context:
+      synonyms: [dominant pollutant, prominent pollutant]
+  - name: aqi
+    description: Current CPCB AQI of the station (0-500)
+  - name: is_provisional
+    description: 1 when the AQI rests on fewer hours than CPCB asks for
+  - name: hour_utc
+    description: UTC hour of the station's latest AQI
+    granularities:
+      - name: hour
+        interval: 1 hour
+      - name: day
+        interval: 1 day
+  - name: last_update_utc
+    description: Latest source timestamp (UTC) behind the row; the maximum is the "data refreshed at" time
+
+  - name: pm25
+    public: false
+  - name: pm10
+    public: false
+  - name: is_poor_or_worse
+    public: false
+
+measures:
+  - name: current_aqi
+    type: avg
+    expression: "{station_current.aqi}"
+    description: Current AQI (average of the stations' latest AQI; for one station it is its AQI)
+    behavior:
+      type: simple
+    ai_context:
+      synonyms: [AQI, air quality index, current air quality]
+  - name: worst_aqi
+    type: max
+    expression: "{station_current.aqi}"
+    description: Highest current AQI among the stations in scope
+    behavior:
+      type: simple
+  - name: avg_pm25
+    type: avg
+    expression: "{station_current.pm25}"
+    description: Average current PM2.5 (ug/m3, hourly average) across stations
+    behavior:
+      type: simple
+    ai_context:
+      synonyms: [PM2.5, fine particles]
+  - name: avg_pm10
+    type: avg
+    expression: "{station_current.pm10}"
+    description: Average current PM10 (ug/m3, hourly average) across stations
+    behavior:
+      type: simple
+    ai_context:
+      synonyms: [PM10, coarse particles]
+  - name: station_count
+    type: count_distinct
+    expression: "{station_current.station_key}"
+    description: Number of stations with a current AQI
+    behavior:
+      type: simple
+    ai_context:
+      synonyms: [number of stations, stations, monitoring stations]
+  - name: poor_or_worse_stations
+    type: sum
+    expression: "{station_current.is_poor_or_worse}"
+    description: Number of stations whose current AQI is Poor, Very Poor or Severe (AQI above 200)
+    behavior:
+      type: simple
+    ai_context:
+      synonyms: [stations in poor or worse, polluted stations, unhealthy stations]

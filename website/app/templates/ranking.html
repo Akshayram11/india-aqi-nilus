@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Ranking by current AQI, worst first</h1>
+{% macro table(rows, with_city) %}
+<table>
+  <tr><th>#</th><th>{{ "City" if with_city else "State" }}</th>{% if with_city %}<th>State</th>{% endif %}<th>AQI</th><th>Category</th><th>Stations</th><th>Poor or worse</th><th>Worst station</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ loop.index }}</td><td>{{ r.city if with_city else r.state }}</td>{% if with_city %}<td>{{ r.state }}</td>{% endif %}
+    <td><b>{{ r.aqi }}</b></td><td><span class="chip" style="background:{{ colours[r.category] }}">{{ r.category }}</span></td>
+    <td>{{ r.stations }}</td><td>{{ r.poor }}</td><td>{{ r.worst }}</td></tr>
+  {% endfor %}
+</table>
+{% endmacro %}
+{% if states is not none %}
+<h2>States and union territories</h2>
+{% if states %}{{ table(states, false) }}{% else %}<p class="muted">No states with a current AQI yet.</p>{% endif %}
+<h2>Cities (100 worst)</h2>
+{% if cities %}{{ table(cities, true) }}{% else %}<p class="muted">No cities with a current AQI yet.</p>{% endif %}
+<p class="muted">AQI of a state or city is the average of its stations' latest AQI. Stations that have not reported for 6 hours are left out.</p>
+{% endif %}
+{% endblock %}

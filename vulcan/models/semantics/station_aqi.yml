@@ -1,0 +1,68 @@
+kind: semantic
+name: station_aqi
+depends_on: aqi.station_aqi
+owner: akshaychametmdcio
+description: >
+  Hourly CPCB AQI per station (history). Use it for the AQI trend of one station or a city over time.
+ai_context:
+  instructions:
+    - One row is one station in one UTC hour. Filter on station_key (exact) and hour_utc for a station's history.
+tags: [aqi, history, air-quality]
+
+dimensions:
+  - name: station_key
+    description: Station identity (state | city | station)
+    behavior:
+      type: identifier
+  - name: station
+    description: Monitoring station name
+    behavior:
+      type: categorical
+  - name: city
+    description: City of the station
+    behavior:
+      type: categorical
+  - name: state
+    description: State or union territory of the station
+    behavior:
+      type: categorical
+  - name: category
+    description: CPCB category of that hour's AQI
+    behavior:
+      type: categorical
+  - name: main_pollutant
+    description: Pollutant that set the AQI in that hour
+    behavior:
+      type: categorical
+  - name: hour_utc
+    description: UTC hour
+    granularities:
+      - name: hour
+        interval: 1 hour
+      - name: day
+        interval: 1 day
+
+  - name: aqi
+    public: false
+
+measures:
+  - name: avg_aqi
+    type: avg
+    expression: "{station_aqi.aqi}"
+    description: Average AQI over the rows in scope (for one station and one hour it is that hour's AQI)
+    behavior:
+      type: simple
+    ai_context:
+      synonyms: [AQI, air quality index]
+  - name: max_aqi
+    type: max
+    expression: "{station_aqi.aqi}"
+    description: Highest hourly AQI in scope
+    behavior:
+      type: simple
+  - name: station_hours
+    type: count
+    expression: "*"
+    description: Number of station-hours
+    behavior:
+      type: simple

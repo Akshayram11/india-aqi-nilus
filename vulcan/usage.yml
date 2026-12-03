@@ -1,0 +1,17 @@
+good_for:
+  - title: Current air quality by station, city and state in India
+    details: Hourly CPCB AQI (index, category, main pollutant) and pollutant readings for CPCB monitoring stations.
+  - Maps, rankings and 24-hour history of AQI for a station
+not_for:
+  - Health or regulatory decisions (this is an unofficial recomputation of the CPCB index)
+  - Official CPCB AQI values (CPCB publishes its own)
+caveats:
+  - title: AQI is recomputed from snapshots
+    details: The source gives hourly concentrations, not the 24h/8h averages CPCB uses. Trailing 24h (PM2.5, PM10, NO2, SO2, NH3) or 8h (CO, OZONE) averages are built from the snapshots collected so far, so early values rest on fewer hours (see is_provisional).
+    severity: medium
+  - Pb and other pollutants the feed does not carry are not part of the index
+  - The index needs at least 3 pollutants including PM2.5 or PM10; otherwise it is empty
+references:
+  - title: Source, CPCB via data.gov.in (Government Open Data License - India)
+    url: https://www.data.gov.in
+    type: other

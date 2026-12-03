@@ -1,0 +1,19 @@
+kind: dq
+name: stations_dq
+depends_on: aqi.stations
+
+rules:
+  - missing_count(station) = 0:
+      name: station_not_null
+      dimension: completeness
+      description: Every station has a name
+  - failed rows:
+      name: coordinates_inside_india
+      dimension: validity
+      fail query: |
+        SELECT station_key, latitude, longitude
+        FROM {batch}
+        WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+          AND (latitude < 6.0 OR latitude > 37.5 OR longitude < 68.0 OR longitude > 97.5)
+      samples limit: 20
+      description: Coordinates must fall inside India's bounding box (lat 6-37.5, lon 68-97.5)

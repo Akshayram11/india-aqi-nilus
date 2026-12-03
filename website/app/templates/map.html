@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<style>#map{height:70vh;min-height:420px;border:1px solid #d0d7de;border-radius:6px}
+.legend span{margin-right:.8rem;white-space:nowrap}.dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.25rem}
+.leaflet-container{background:#e8eef3}</style>
+{% endblock %}
+{% block body %}
+<h1>Map</h1>
+<p>
+  <label><input type="checkbox" id="show-dots" checked> Station dots</label>
+  <label style="margin-left:1rem"><input type="checkbox" id="show-heat" checked> Heatmap of current AQI</label>
+</p>
+<div id="map"></div>
+<p class="legend">{% for name, upper, colour in legend %}<span><i class="dot" style="background:{{ colour }}"></i>{{ name }} (up to {{ upper }})</span>{% endfor %}</p>
+<p class="muted" id="status">Loading stations...</p>
+<noscript><p>The map needs JavaScript. See the <a href="ranking">ranking</a> instead.</p></noscript>
+<script>
+(function () {
+  var status = document.getElementById("status");
+  if (typeof L === "undefined") {
+    status.textContent = "The map library could not be loaded from unpkg.com (blocked network?). The ranking page works without it.";
+    return;
+  }
+  var map = L.map("map").setView([22.5, 79], 5);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 12, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+  var dots = L.layerGroup().addTo(map), heat = null;
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+  fetch("api/stations").then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); }).then(function (res) {
+    var ok = res[0], j = res[1];
+    if (!ok) { status.textContent = j.error || "The data could not be loaded."; return; }
+    var pts = [];
+    j.stations.forEach(function (s) {
+      var col = j.colours[s.category] || "#888";
+      var m = L.circleMarker([s.lat, s.lon], {radius: 6, color: "#222", weight: 1, fillColor: col, fillOpacity: 0.9});
+      m.bindPopup("<b>" + esc(s.station) + "</b><br>" + esc(s.city) + ", " + esc(s.state) +
+        "<br>AQI <b>" + s.aqi + "</b> (" + esc(s.category) + ")" +
+        (s.provisional ? " <i>provisional</i>" : "") +
+        "<br>Main pollutant: " + esc(s.main || "-") +
+        "<br>PM2.5: " + (s.pm25 == null ? "-" : s.pm25.toFixed(0)) + " &middot; PM10: " + (s.pm10 == null ? "-" : s.pm10.toFixed(0)) + " ug/m3" +
+        '<br><a href="station?key=' + encodeURIComponent(s.key) + '">Last 24 hours</a>');
+      dots.addLayer(m);
+      pts.push([s.lat, s.lon, Math.min(s.aqi, 500) / 500]);
+    });
+    heat = L.heatLayer(pts, {radius: 38, blur: 28, max: 0.7, minOpacity: 0.4,
+      gradient: {0.1: "#00b050", 0.2: "#92d050", 0.4: "#e6c200", 0.6: "#ff9900", 0.8: "#ff0000", 1.0: "#990000"}}).addTo(map);
+    status.textContent = j.stations.length + " stations" + (j.without_position ? " (" + j.without_position + " without coordinates are not shown)" : "") + ".";
+    document.getElementById("show-dots").onchange = function () { this.checked ? map.addLayer(dots) : map.removeLayer(dots); };
+    document.getElementById("show-heat").onchange = function () { this.checked ? map.addLayer(heat) : map.removeLayer(heat); };
+  }).catch(function () { status.textContent = "The data could not be loaded. Please try again in a few minutes."; });
+})();
+</script>
+{% endblock %}

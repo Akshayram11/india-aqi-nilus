@@ -1,0 +1,66 @@
+kind: semantic
+name: readings
+depends_on: aqi.readings
+owner: akshaychametmdcio
+description: >
+  Hourly pollutant concentrations per station (PM2.5, PM10, NO2, SO2, CO, OZONE, NH3; ug/m3, CO in mg/m3).
+ai_context:
+  instructions:
+    - One row is one station, one pollutant, one UTC hour. Never mix pollutants in one average; group by pollutant.
+tags: [pollutants, readings, air-quality]
+
+dimensions:
+  - name: station_key
+    description: Station identity (state | city | station)
+    behavior:
+      type: identifier
+  - name: station
+    description: Monitoring station name
+    behavior:
+      type: categorical
+  - name: city
+    description: City of the station
+    behavior:
+      type: categorical
+  - name: state
+    description: State or union territory of the station
+    behavior:
+      type: categorical
+  - name: pollutant
+    description: Pollutant (PM2.5, PM10, NO2, SO2, CO, OZONE, NH3)
+    behavior:
+      type: categorical
+  - name: hour_utc
+    description: UTC hour of the reading
+    granularities:
+      - name: hour
+        interval: 1 hour
+      - name: day
+        interval: 1 day
+
+  - name: avg_value
+    public: false
+  - name: max_value
+    public: false
+  - name: min_value
+    public: false
+
+measures:
+  - name: avg_reading
+    type: avg
+    expression: "{readings.avg_value}"
+    description: Average concentration (group by pollutant)
+    behavior:
+      type: simple
+  - name: max_reading
+    type: max
+    expression: "{readings.max_value}"
+    description: Highest concentration seen
+    behavior:
+      type: simple
+  - name: min_reading
+    type: min
+    expression: "{readings.min_value}"
+    description: Lowest concentration seen
+    behavior:
+      type: simple

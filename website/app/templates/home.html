@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Air quality across India, right now</h1>
+{% if ov %}
+<div class="cards">
+  <div class="card"><span class="muted">Average AQI</span><b>{{ ov[M.M_CURRENT_AQI] | round | int if ov[M.M_CURRENT_AQI] is not none else "-" }}</b>
+    {% if ov[M.M_CURRENT_AQI] is not none %}<span class="chip" style="background:{{ colour_of(ov[M.M_CURRENT_AQI]) }}">{{ category_of(ov[M.M_CURRENT_AQI]) }}</span>{% endif %}</div>
+  <div class="card"><span class="muted">Stations reporting</span><b>{{ ov[M.M_STATION_COUNT] | int if ov[M.M_STATION_COUNT] is not none else "-" }}</b></div>
+  <div class="card"><span class="muted">Poor or worse</span><b>{{ ov[M.M_POOR_STATIONS] | int if ov[M.M_POOR_STATIONS] is not none else "-" }}</b>stations</div>
+  <div class="card"><span class="muted">Worst station AQI</span><b>{{ ov[M.M_WORST_AQI] | int if ov[M.M_WORST_AQI] is not none else "-" }}</b></div>
+  <div class="card"><span class="muted">Average PM2.5 / PM10</span><b>{{ "%.0f"|format(ov[M.M_AVG_PM25]) if ov[M.M_AVG_PM25] is not none else "-" }} / {{ "%.0f"|format(ov[M.M_AVG_PM10]) if ov[M.M_AVG_PM10] is not none else "-" }}</b>ug/m3</div>
+</div>
+{% endif %}
+{% if cats %}
+<h2>Stations by category</h2>
+<table>
+  {% for name, n, colour in cats %}
+  <tr><td style="width:9rem"><span class="chip" style="background:{{ colour }}">{{ name }}</span></td><td>{{ n }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+<p><a href="map">See the map and heatmap</a> | <a href="ranking">Worst states and cities</a> | <a href="station">One station, last 24 hours</a></p>
+<h2>About this project</h2>
+<div style="max-width:800px">
+<div style="position: relative; padding-bottom: 56.25%; height: 0;"><iframe id="js_video_iframe" src="https://jumpshare.com/embed/c9jme5LdQaBkE6gMDidQ" frameborder="0" webkitallowfullscreen mozallowfullscreen allowfullscreen style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></iframe></div>
+</div>
+{% endblock %}

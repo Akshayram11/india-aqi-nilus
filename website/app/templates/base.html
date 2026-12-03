@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} - India air quality</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1b1f23;background:#f6f8fa}
+  header{background:#0b3d5c;color:#fff;padding:.6rem 1rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+  header a{color:#cfe8ff;text-decoration:none;padding:.2rem .1rem}
+  header a.on{color:#fff;border-bottom:2px solid #fff}
+  header .brand{font-weight:700;color:#fff;margin-right:1rem}
+  main{max-width:1100px;margin:0 auto;padding:1rem}
+  footer{max-width:1100px;margin:0 auto;padding:1rem;color:#57606a;font-size:.85rem;border-top:1px solid #d0d7de}
+  .banner{padding:.7rem 1rem;border-radius:6px;margin:.6rem 0}
+  .err{background:#ffebe9;border:1px solid #ff8182}
+  .note{background:#fff8c5;border:1px solid #d4a72c}
+  .muted{color:#57606a}
+  table{border-collapse:collapse;width:100%;background:#fff}
+  th,td{padding:.4rem .6rem;border-bottom:1px solid #d0d7de;text-align:left}
+  th{background:#eaeef2}
+  .chip{display:inline-block;padding:.1rem .55rem;border-radius:10px;color:#fff;font-size:.85rem;white-space:nowrap}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+  .card{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:.8rem}
+  .card b{display:block;font-size:1.7rem}
+  .chart{width:100%;max-width:640px;height:auto;background:#fff;border:1px solid #d0d7de;border-radius:6px}
+  .chart .ax{font-size:11px;fill:#57606a}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+  select,button,input{font:inherit;padding:.3rem}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header>
+  <span class="brand">India air quality</span>
+  <a href="./" class="{{ 'on' if active == 'home' }}">Home</a>
+  <a href="map" class="{{ 'on' if active == 'map' }}">Map</a>
+  <a href="ranking" class="{{ 'on' if active == 'ranking' }}">Ranking</a>
+  <a href="station" class="{{ 'on' if active == 'station' }}">Station</a>
+</header>
+<main>
+{% if error %}<div class="banner err">{{ error }}</div>{% endif %}
+{% for n in notes %}<div class="banner note">{{ n }} (showing the last data we had)</div>{% endfor %}
+{% if very_old %}<div class="banner note">The newest reading is more than 3 hours old; the source may be delayed.</div>{% endif %}
+{% block body %}{% endblock %}
+</main>
+<footer>
+  Data refreshed at {{ refreshed or "unknown (no data yet)" }}. Refreshed hourly; pages are cached for 5 minutes.<br>
+  Source: {{ credit }}. AQI is recomputed here from CPCB readings and can differ from CPCB's published value.
+</footer>
+</body>
+</html>

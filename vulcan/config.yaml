@@ -1,0 +1,70 @@
+name: "india-aqi"
+display_name: "India Air Quality (AQI)"
+tenant: "ai"
+description: "India real-time air quality: CPCB station readings (data.gov.in) turned into hourly CPCB AQI per station, with a semantic layer."
+discoverable: true
+version: "0.1.0"
+alignment: source_aligned
+domain: "environment"
+
+usage_path: ./usage.yml
+
+status: Draft  # Draft | Active
+
+sla:
+  update_frequency:
+    target: 1
+    unit: h
+    monitoring:
+      system: vulcan-scheduler
+
+tags: ["air-quality", "aqi", "india", "cpcb", "postgres"]
+terms: []
+
+users:
+  - username: "akshaychametmdcio"
+    github_username: "Akshayram11"
+    email: "295044368+Akshayram11@users.noreply.github.com"
+    type: "OWNER"
+
+notification_targets:
+  - type: console
+    notify_on:
+      - apply_failure
+      - run_failure
+      - audit_failure
+
+# Gateway: the DataOS Depot `demodb` (PostgreSQL). The Depot holds the credentials.
+gateways:
+  default:
+    connection:
+      type: depot
+      address: dataos://demodb?purpose=rw
+
+model_defaults:
+  dialect: postgres
+  start: 2026-12-01
+  cron: '35 * * * *'      # hourly at minute 35 UTC (the Nilus pipeline pulls at minute 15)
+
+enable_rollup: false
+
+linter:
+  enabled: true
+  rules:
+    - ambiguousorinvalidcolumn
+    - invalidselectstarexpansion
+    - noambiguousprojections
+
+# Used by `vulcan create_deploy_yaml`
+deployment:
+  repo:
+    url: https://github.com/Akshayram11/india-aqi-nilus
+    base_dir: india-aqi-nilus/vulcan
+  compute: ai-compute
+  run_as_user: "akshaychametmdcio"
+  engine: postgres   # required because the gateway connection type is `depot`
+
+ignore_patterns:
+  - "*-deploy.yaml"
+  - "local/**"
+  - "dpbs-docs/**"

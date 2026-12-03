@@ -1,0 +1,35 @@
+kind: dq
+name: readings_dq
+depends_on: aqi.readings
+
+rules:
+  - missing_count(station) = 0:
+      name: station_not_null
+      dimension: completeness
+      description: Every reading names a station
+  - missing_count(pollutant) = 0:
+      name: pollutant_not_null
+      dimension: completeness
+      description: Every reading names a pollutant
+  - invalid_count(avg_value) = 0:
+      valid min: 0
+      valid max: 1000
+      name: avg_value_0_to_1000
+      dimension: validity
+      description: Average concentration is between 0 and 1000
+  - invalid_count(min_value) = 0:
+      valid min: 0
+      valid max: 1000
+      name: min_value_0_to_1000
+      dimension: validity
+      description: Minimum concentration is between 0 and 1000
+  - invalid_count(max_value) = 0:
+      valid min: 0
+      valid max: 1000
+      name: max_value_0_to_1000
+      dimension: validity
+      description: Maximum concentration is between 0 and 1000
+  - freshness(last_update_utc) < 3h:
+      name: newest_reading_under_3h
+      dimension: timeliness
+      description: The newest last_update (UTC) is less than 3 hours old

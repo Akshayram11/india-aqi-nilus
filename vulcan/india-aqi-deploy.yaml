@@ -1,0 +1,44 @@
+version: v1alpha
+type: vulcan
+name: india-aqi
+description: 'India real-time air quality: CPCB station readings (data.gov.in) turned
+  into hourly CPCB AQI per station, with a semantic layer.'
+tags:
+- air-quality
+- aqi
+- india
+- cpcb
+- postgres
+spec:
+  runAsUser: akshaychametmdcio
+  compute: ai-compute
+  engine: postgres
+  repo:
+    url: https://github.com/Akshayram11/india-aqi-nilus
+    syncFlags:
+    - --ref=main
+    - --submodules=off
+    baseDir: india-aqi-nilus/vulcan
+  depots:
+  - dataos://demodb?purpose=rw
+  workflow:
+    schedule:
+      crons:
+      - '35 * * * *'
+      timezone: UTC
+      concurrencyPolicy: Forbid
+    logLevel: INFO
+    plan:
+      command:
+      - vulcan
+      arguments:
+      - plan
+      - --auto-apply
+    run:
+      command:
+      - vulcan
+      arguments:
+      - run
+  api:
+    replicas: 1
+    logLevel: INFO
