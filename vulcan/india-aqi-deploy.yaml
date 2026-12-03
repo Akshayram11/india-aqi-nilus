@@ -9,6 +9,8 @@ tags:
 - india
 - cpcb
 - postgres
+- staging-typed-columns
+- co-excluded-from-aqi
 spec:
   runAsUser: akshaychametmdcio
   compute: ai-compute

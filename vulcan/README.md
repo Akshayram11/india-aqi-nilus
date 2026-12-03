@@ -35,7 +35,10 @@ are listed in `../website/app/names.py`.
   Pb is not in the feed. Categories: Good 0-50, Satisfactory 51-100, Moderate 101-200, Poor 201-300, Very Poor 301-400, Severe 401-500.
 - **Hours are UTC.** Several snapshots of one station inside one hour are merged (average of averages, min of min, max of max).
 - **Current** = a station's latest hour with a valid AQI, if within 6 h of the newest hour in the data; others are treated as offline.
-- Units: ug/m3, CO in mg/m3 (as published).
+- Units: ug/m3, CO as published.
+- **CO is not part of the AQI (decision 2026-12-03).** The feed's CO values average ~50 and reach ~181, which does not fit CPCB's mg/m3
+  breakpoints (a sub-index would be 500 almost everywhere, e.g. PM2.5 117 but AQI 500). CO concentrations stay in `readings` and
+  the station models; `pollutant_window.sub_index` is null for CO. Re-add it once the feed's CO unit is confirmed.
 - Quality checks (`dq/`): station and pollutant not null; min/avg/max between 0 and 1000; station coordinates inside
   India's bounding box (lat 6-37.5, lon 68-97.5); newest `last_update` less than 3 h old.
 - The source table must exist before the first run. Empty is fine; missing makes `vulcan plan` fail until the Nilus pipeline has written it.

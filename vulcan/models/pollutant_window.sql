@@ -24,7 +24,7 @@ MODEL (
     window_avg = 'Average of the hourly values inside the trailing window (24 h or 8 h) that exist in the data',
     window_hours = 'Number of hourly values that went into window_avg',
     window_complete = '1 if the window holds the CPCB minimum (16 of 24 h, 6 of 8 h), else 0 (provisional)',
-    sub_index = 'CPCB sub-index of window_avg (0-500), null when the pollutant has no CPCB breakpoints or the value is negative'
+    sub_index = 'CPCB sub-index of window_avg (0-500), null when the pollutant has no CPCB breakpoints or the value is negative, and always null for CO (excluded from the AQI until the feed''s CO unit is confirmed)'
   ),
   assertions (
     not_null(columns := (station_key, pollutant, hour_utc)),
@@ -76,7 +76,11 @@ SELECT
   p.window_avg,
   CAST(p.window_hours AS INTEGER) AS window_hours,
   CAST(p.window_complete AS INTEGER) AS window_complete,
-  CASE WHEN b.b_pollutant IS NULL THEN NULL
+  -- CO is left out of the AQI on purpose (owner's decision 2026-12-03): the feed's CO values (avg ~50, max ~181) do not
+  -- fit CPCB's mg/m3 breakpoints, so a sub-index would be 500 almost everywhere. Its concentration stays in the data.
+  -- Remove the first WHEN once the feed's CO unit is confirmed.
+  CASE WHEN p.pollutant = 'CO' THEN NULL
+       WHEN b.b_pollutant IS NULL THEN NULL
        ELSE LEAST(500.0, b.i_lo + (b.i_hi - b.i_lo) * (p.window_avg - b.bp_lo) / (b.bp_hi - b.bp_lo)) END AS sub_index,
   p.last_update_utc
 FROM picked AS p
